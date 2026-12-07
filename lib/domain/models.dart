@@ -23,6 +23,10 @@ class Customer {
         note: note ?? this.note,
         createdAt: createdAt,
       );
+
+  /// Sets optional fields, including back to null.
+  Customer withOptional({required String? phone, required String? note}) =>
+      Customer(id: id, name: name, phone: phone, note: note, createdAt: createdAt);
 }
 
 class Entry {
