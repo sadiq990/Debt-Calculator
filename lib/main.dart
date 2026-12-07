@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'data/backend.dart';
@@ -17,6 +18,11 @@ const demoRoute = String.fromEnvironment('DEMO_ROUTE', defaultValue: '/');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    for (final font in ['Inter', 'BricolageGrotesque']) {
+      yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString('assets/fonts/OFL-$font.txt'));
+    }
+  });
   final LedgerBackend backend = demoMode
       ? MemoryBackend(demoSnapshot(DateTime.now()))
       // Web build is a design preview only; iOS uses SQLite.
