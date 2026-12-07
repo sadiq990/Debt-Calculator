@@ -37,60 +37,102 @@ class CustomerDetailScreen extends StatelessWidget {
     final status = owes ? l.owes : (balance == 0 ? l.settled : l.inCredit);
     final entries = ledger.entriesFor(c.id);
 
+    const white = Color(0xFFFFFFFF);
+    final balanceColor = owes ? const Color(0xFFFF8A7E) : (balance == 0 ? white : const Color(0xFF6BE3A4));
+
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         border: null,
         backgroundColor: p.bg,
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(44, 44),
-          onPressed: () => context.push('/customer/${c.id}/edit'),
-          child: Text(l.edit),
-        ),
+        leading: BackToHome(label: l.back, onHome: () => context.go('/')),
+        middle: Text(c.name, overflow: TextOverflow.ellipsis),
       ),
       child: Stack(
         children: [
           ListView(
-            padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 140),
+            padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 140),
             children: [
-              Center(child: Avatar(name: c.name, seed: c.id, size: 72)),
-              const SizedBox(height: Space.m),
-              Text(c.name, textAlign: TextAlign.center, style: TextStyles.title(p).copyWith(fontSize: 24)),
-              if (c.phone != null || c.note != null) ...[
-                const SizedBox(height: Space.xs),
-                Text([c.phone, c.note].whereType<String>().join(' · '),
-                    textAlign: TextAlign.center, style: TextStyles.caption(p).copyWith(fontSize: 14)),
-              ],
-              const SizedBox(height: Space.xl),
-              Surface(
-                padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.l),
+              Container(
+                padding: const EdgeInsets.all(Space.xl),
+                decoration: ShapeDecoration(
+                  shape: squircle(Radii.hero, side: p.dark ? BorderSide(color: p.divider, width: 0.5) : BorderSide.none),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [p.heroTop, p.hero]),
+                  shadows: p.dark ? null : [BoxShadow(color: p.hero.withValues(alpha: 0.22), blurRadius: 30, offset: const Offset(0, 14))],
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+                        Avatar(name: c.name, seed: c.id, size: 48),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: TextStyles.title(p).copyWith(color: white, fontSize: 20)),
+                              if (c.phone != null || c.note != null)
+                                Text([c.phone, c.note].whereType<String>().join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: TextStyles.caption(p).copyWith(color: white.withValues(alpha: 0.6))),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Space.xl),
                     Semantics(
                       label: '${l.balance}: ${ledger.money(balance.abs())}, $status',
                       excludeSemantics: true,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.balance, style: TextStyles.section(p)),
+                          Row(
+                            children: [
+                              Text(l.balance, style: TextStyles.section(p).copyWith(color: white.withValues(alpha: 0.6))),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: ShapeDecoration(
+                                  color: owes ? p.highlight : white.withValues(alpha: 0.12),
+                                  shape: const StadiumBorder(),
+                                ),
+                                child: Text(status,
+                                    style: TextStyles.caption(p).copyWith(
+                                        fontSize: 12, fontWeight: FontWeight.w600, color: owes ? const Color(0xFF0B0C0E) : white)),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: Space.s),
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(ledger.money(balance.abs()),
-                                style: TextStyles.hero(owes ? p.owes : (balance == 0 ? p.text : p.settled))),
+                            alignment: Alignment.centerLeft,
+                            child: Text(ledger.money(balance.abs()), style: TextStyles.hero(balanceColor)),
                           ),
-                          const SizedBox(height: Space.s),
-                          StatusLabel(label: status, color: owes ? p.owes : p.settled),
                         ],
                       ),
                     ),
-                    const SizedBox(height: Space.l),
-                    Builder(
-                      builder: (btnCtx) => PillButton(
-                        label: l.remind,
-                        icon: CupertinoIcons.paperplane_fill,
-                        tone: ButtonTone.tinted,
-                        onPressed: owes ? () => showReminder(btnCtx, c) : null,
-                      ),
+                    const SizedBox(height: Space.xl),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Builder(
+                            builder: (btnCtx) => _HeroAction(
+                              icon: CupertinoIcons.paperplane_fill,
+                              label: l.remind,
+                              onPressed: owes ? () => showReminder(btnCtx, c) : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: _HeroAction(
+                            icon: CupertinoIcons.pencil,
+                            label: l.edit,
+                            onPressed: () => context.push('/customer/${c.id}/edit'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -134,6 +176,37 @@ class CustomerDetailScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeroAction extends StatelessWidget {
+  const _HeroAction({required this.icon, required this.label, required this.onPressed});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    const white = Color(0xFFFFFFFF);
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: label,
+      child: ExcludeSemantics(
+        child: Container(
+          height: 48,
+          decoration: ShapeDecoration(color: white.withValues(alpha: 0.1), shape: const StadiumBorder()),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 16, color: white),
+              const SizedBox(width: Space.s),
+              Text(label, style: TextStyles.headline(p).copyWith(color: white, fontSize: 15)),
+            ],
+          ),
+        ),
       ),
     );
   }

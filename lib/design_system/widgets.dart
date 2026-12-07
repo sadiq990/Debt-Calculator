@@ -419,3 +419,32 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
+
+/// Back control that always works: pops if there is history, otherwise goes
+/// home (e.g. after opening a deep link / DEMO_ROUTE directly).
+class BackToHome extends StatelessWidget {
+  const BackToHome({super.key, required this.label, required this.onHome});
+  final String label;
+  final VoidCallback onHome;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Pressable(
+      semanticLabel: label,
+      onPressed: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : onHome(),
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: ShapeDecoration(color: p.fill, shape: const CircleBorder()),
+            child: Icon(CupertinoIcons.chevron_back, size: 18, color: p.text),
+          ),
+        ),
+      ),
+    );
+  }
+}

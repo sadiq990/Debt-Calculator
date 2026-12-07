@@ -8,13 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final now = DateTime(2026, 12, 7, 12);
 
-  Future<LedgerController> pump(WidgetTester t, MemoryBackend b) async {
+  Future<LedgerController> pump(WidgetTester t, MemoryBackend b, {String at = '/'}) async {
     t.view.physicalSize = const Size(440, 956) * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     final c = LedgerController(b, clock: () => now, deviceLocale: 'en-US');
     await c.load();
-    await t.pumpWidget(BorrowApp(controller: c));
+    await t.pumpWidget(BorrowApp(controller: c, initialLocation: at));
     await t.pumpAndSettle();
     return c;
   }
@@ -54,5 +54,19 @@ void main() {
     await t.enterText(find.byType(CupertinoTextField), 'zzz');
     await t.pumpAndSettle();
     expect(find.text('No matches'), findsOneWidget);
+  });
+
+  testWidgets('back works from a directly opened customer and after push', (t) async {
+    await pump(t, MemoryBackend(demoSnapshot(now)), at: '/customer/1');
+    expect(find.text('Owed to you'), findsNothing);
+    await t.tap(find.bySemanticsLabel('Back'));
+    await t.pumpAndSettle();
+    expect(find.text('Owed to you'), findsOneWidget);
+
+    await t.tap(find.text('Maria Lopez'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Back'));
+    await t.pumpAndSettle();
+    expect(find.text('Owed to you'), findsOneWidget);
   });
 }

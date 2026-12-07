@@ -11,3 +11,4 @@
 | 2026-12-07 | No LSApplicationQueriesSchemes | We call launchUrl directly, not canLaunchUrl | — |
 | 2026-12-07 | Fonts: static Inter 400/500/600 + Bricolage Grotesque 600/700 from Google Fonts (OFL), licenses registered | Owner approved download; static files avoid variable-font weight issues | Variable TTFs |
 | 2026-12-07 | Redesign v2 "Ink": monochrome + lime, superellipse surfaces, capsules, glass bars | Owner: v1 looked dated | Keep paper/navy |
+| 2026-12-07 | Explicit Back on detail/settings: pop, else go('/') | Deep links (DEMO_ROUTE / URL) had no back route; user got stuck | Rely on implied back only |
