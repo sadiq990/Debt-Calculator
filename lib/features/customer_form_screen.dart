@@ -95,6 +95,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
+        border: null,
+        backgroundColor: p.bg,
         middle: Text(editing ? l.editCustomer : l.newCustomer),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -122,6 +124,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                 autofocus: !editing,
                 hasError: _nameError != null,
                 textCapitalization: TextCapitalization.words,
+                prefix: CupertinoIcons.person,
               ),
             ),
             const SizedBox(height: Space.l),
@@ -132,6 +135,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                 controller: _phone,
                 placeholder: l.phonePlaceholder,
                 keyboardType: TextInputType.phone,
+                prefix: CupertinoIcons.phone,
                 hasError: _phoneError != null,
               ),
             ),
@@ -141,12 +145,20 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               child: AppTextField(controller: _note, placeholder: l.notePlaceholder, maxLines: 4),
             ),
             const SizedBox(height: Space.xl),
-            BigButton(label: l.save, onPressed: _saving ? null : _save),
+            PillButton(label: l.save, onPressed: _saving ? null : _save),
             if (editing) ...[
               const SizedBox(height: Space.xl),
-              CupertinoButton(
+              Pressable(
                 onPressed: _delete,
-                child: Text(l.deleteCustomer, style: TextStyles.headline(p).copyWith(color: p.owes)),
+                semanticLabel: l.deleteCustomer,
+                child: Container(
+                  height: 54,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(color: p.owesTint, shape: const StadiumBorder()),
+                  child: ExcludeSemantics(
+                    child: Text(l.deleteCustomer, style: TextStyles.headline(p).copyWith(color: p.owes)),
+                  ),
+                ),
               ),
             ],
           ],

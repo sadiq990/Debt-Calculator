@@ -142,77 +142,105 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ledger = LedgerScope.of(context);
     final p = Palette.of(context);
 
-    Widget row(String title, String? subtitle, IconData icon, void Function(BuildContext) onTap, {Widget? trailing}) =>
+    Widget row(String title, String? subtitle, IconData icon, Color tint, void Function(BuildContext) onTap, {Widget? trailing}) =>
         Builder(
-          builder: (ctx) => CupertinoListTile(
-            padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.m),
-            leading: Icon(icon, color: p.primary),
-            title: Text(title, style: TextStyles.body(p)),
-            subtitle: subtitle == null ? null : Text(subtitle, style: TextStyles.caption(p)),
-            trailing: trailing ?? Icon(CupertinoIcons.chevron_forward, size: 16, color: p.muted),
-            onTap: _busy ? null : () => onTap(ctx),
+          builder: (ctx) => Pressable(
+            haptic: false,
+            semanticLabel: title,
+            onPressed: _busy ? null : () => onTap(ctx),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: ShapeDecoration(color: tint, shape: squircle(10)),
+                      child: Icon(icon, size: 17, color: const Color(0xFFFFFFFF)),
+                    ),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: TextStyles.headline(p).copyWith(fontWeight: FontWeight.w500)),
+                          if (subtitle != null) Text(subtitle, style: TextStyles.caption(p)),
+                        ],
+                      ),
+                    ),
+                    trailing ?? Icon(CupertinoIcons.chevron_forward, size: 14, color: p.muted.withValues(alpha: 0.6)),
+                  ],
+                ),
+              ),
+            ),
           ),
         );
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(middle: Text(l.settingsTitle)),
-      child: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: const EdgeInsets.symmetric(vertical: Space.l),
-              children: [
-                CupertinoListSection.insetGrouped(
-                  header: Text(l.shopSection),
-                  backgroundColor: p.bg,
-                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(Radii.card)),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(l.settingsTitle),
+        border: null,
+        backgroundColor: p.bg,
+      ),
+      child: Stack(
+        children: [
+          ListView(
+            padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl),
+            children: [
+              SectionHeader(l.shopSection),
+              Surface(
+                padding: EdgeInsets.zero,
+                child: Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(Space.m),
+                      padding: const EdgeInsets.all(Space.l),
                       child: LabeledField(
                         label: l.shopNameLabel,
-                        child: CupertinoTextField(
+                        child: AppTextField(
                           controller: _shop,
                           placeholder: l.shopNamePlaceholder,
-                          style: TextStyles.body(p),
                           textCapitalization: TextCapitalization.words,
-                          padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
-                          decoration: BoxDecoration(
-                              color: p.bg, borderRadius: BorderRadius.circular(Radii.field), border: Border.all(color: p.divider)),
+                          prefix: CupertinoIcons.bag,
                           onChanged: ledger.setShopName,
                         ),
                       ),
                     ),
-                    row(l.currencyLabel, null, CupertinoIcons.money_dollar_circle, (_) => _pickCurrency(),
-                        trailing: Text(ledger.currencyCode, style: TextStyles.headline(p).copyWith(color: p.muted))),
+                    Container(height: 0.5, color: p.divider, margin: const EdgeInsets.only(left: 62)),
+                    row(l.currencyLabel, null, CupertinoIcons.money_dollar, const Color(0xFF1C8A5A), (_) => _pickCurrency(),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: ShapeDecoration(color: p.fill, shape: const StadiumBorder()),
+                          child: Text(ledger.currencyCode, style: TextStyles.headline(p).copyWith(fontSize: 14)),
+                        )),
                   ],
                 ),
-                CupertinoListSection.insetGrouped(
-                  header: Text(l.dataSection),
-                  backgroundColor: p.bg,
-                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(Radii.card)),
-                  children: [
-                    row(l.exportCsv, l.exportCsvHint, CupertinoIcons.table, _exportCsv),
-                    row(l.backupJson, l.backupJsonHint, CupertinoIcons.cloud_upload, _backup),
-                    row(l.restoreJson, l.restoreJsonHint, CupertinoIcons.arrow_counterclockwise, (_) => _restore()),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(Space.xl),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(CupertinoIcons.lock_shield, size: 18, color: p.muted),
-                      const SizedBox(width: Space.s),
-                      Expanded(child: Text(l.privacyNote, style: TextStyles.caption(p))),
-                    ],
+              ),
+              SectionHeader(l.dataSection),
+              GroupedList(
+                inset: 62,
+                children: [
+                  row(l.exportCsv, l.exportCsvHint, CupertinoIcons.table, const Color(0xFF2F6FEB), _exportCsv),
+                  row(l.backupJson, l.backupJsonHint, CupertinoIcons.tray_arrow_up_fill, const Color(0xFF6B5BD6), _backup),
+                  row(l.restoreJson, l.restoreJsonHint, CupertinoIcons.arrow_counterclockwise, const Color(0xFFE07A1F), (_) => _restore()),
+                ],
+              ),
+              const SizedBox(height: Space.xl),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: Space.xs, top: 1),
+                    child: Icon(CupertinoIcons.lock_shield_fill, size: 16, color: p.muted),
                   ),
-                ),
-              ],
-            ),
-            if (_busy) const Center(child: CupertinoActivityIndicator(radius: 14)),
-          ],
-        ),
+                  const SizedBox(width: Space.s),
+                  Expanded(child: Text(l.privacyNote, style: TextStyles.caption(p))),
+                ],
+              ),
+            ],
+          ),
+          if (_busy) const Center(child: CupertinoActivityIndicator(radius: 14)),
+        ],
       ),
     );
   }

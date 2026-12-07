@@ -166,6 +166,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
+        border: null,
+        backgroundColor: p.bg,
         middle: Text(_editing != null ? l.editEntry : (customer?.name ?? ''), overflow: TextOverflow.ellipsis),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -186,17 +188,12 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<EntryType>(
-                  groupValue: _type,
-                  onValueChanged: (t) => setState(() => _type = t ?? _type),
-                  children: {
-                    EntryType.credit: Padding(padding: const EdgeInsets.all(Space.s), child: Text(l.gaveCreditLabel)),
-                    EntryType.payment: Padding(padding: const EdgeInsets.all(Space.s), child: Text(l.gotPaymentLabel)),
-                  },
-                ),
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
+              child: _TypeToggle(
+                value: _type,
+                creditLabel: l.gaveCreditLabel,
+                paymentLabel: l.gotPaymentLabel,
+                onChanged: (t) => setState(() => _type = t),
               ),
             ),
             Expanded(
@@ -212,33 +209,39 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
                         excludeSemantics: true,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${credit ? '+' : '−'}$symbol${_amount.isEmpty ? '0' : _amount}',
-                            style: TextStyles.display(p).copyWith(fontSize: 56, color: _amount.isEmpty ? p.muted : color),
+                          child: AnimatedDefaultTextStyle(
+                            duration: Motion.of(context, Motion.standard),
+                            style: TextStyles.hero(_amount.isEmpty ? p.muted.withValues(alpha: 0.5) : color).copyWith(fontSize: 64),
+                            child: Text('${credit ? '+' : '−'}$symbol${_amount.isEmpty ? '0' : _amount}'),
                           ),
                         ),
                       ),
-                      if (_showError)
-                        Padding(
-                          padding: const EdgeInsets.only(top: Space.xs),
-                          child: Text(l.amountRequired, style: TextStyles.caption(p).copyWith(color: p.owes)),
-                        ),
-                      const SizedBox(height: Space.m),
-                      CupertinoButton(
-                        minimumSize: const Size(44, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                      SizedBox(
+                        height: 28,
+                        child: _showError
+                            ? Center(child: Text(l.amountRequired, style: TextStyles.caption(p).copyWith(color: p.owes)))
+                            : null,
+                      ),
+                      Pressable(
                         onPressed: _pickDate,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.calendar, size: 18, color: p.primary),
-                            const SizedBox(width: Space.xs),
-                            Text(isToday ? l.today : DateFormat.yMMMd(locale).format(_date),
-                                style: TextStyles.body(p).copyWith(color: p.primary)),
-                          ],
+                        semanticLabel: '${l.dateLabel}: ${isToday ? l.today : DateFormat.yMMMd(locale).format(_date)}',
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                          decoration: ShapeDecoration(color: p.fill, shape: const StadiumBorder()),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(CupertinoIcons.calendar, size: 16, color: p.text),
+                              const SizedBox(width: Space.s),
+                              Text(isToday ? l.today : DateFormat.yMMMd(locale).format(_date),
+                                  style: TextStyles.headline(p).copyWith(fontSize: 14)),
+                            ],
+                          ),
                         ),
                       ),
-                      AppTextField(controller: _note, placeholder: l.notePlaceholder),
+                      const SizedBox(height: Space.l),
+                      AppTextField(controller: _note, placeholder: l.notePlaceholder, prefix: CupertinoIcons.text_bubble),
                     ],
                   ),
                 ),
@@ -246,8 +249,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             ),
             _Keypad(onKey: _key, decimals: ledger.digits > 0, deleteLabel: l.delete),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.m),
-              child: BigButton(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
+              child: PillButton(
                 label: l.save,
                 tone: credit ? ButtonTone.owes : ButtonTone.settled,
                 onPressed: _saving ? null : _save,
@@ -255,6 +258,82 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Two-option capsule toggle with a sliding thumb.
+class _TypeToggle extends StatelessWidget {
+  const _TypeToggle({required this.value, required this.creditLabel, required this.paymentLabel, required this.onChanged});
+  final EntryType value;
+  final String creditLabel, paymentLabel;
+  final ValueChanged<EntryType> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final credit = value == EntryType.credit;
+    Widget option(EntryType t, String label, IconData icon) {
+      final selected = value == t;
+      final color = t == EntryType.credit ? p.owes : p.settled;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          button: true,
+          label: label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              if (!selected) HapticFeedback.selectionClick();
+              onChanged(t);
+            },
+            child: ExcludeSemantics(
+              child: SizedBox(
+                height: 44,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 15, color: selected ? color : p.muted),
+                    const SizedBox(width: 6),
+                    Text(label, style: TextStyles.headline(p).copyWith(fontSize: 15, color: selected ? p.text : p.muted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: ShapeDecoration(color: p.fill, shape: const StadiumBorder()),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: Motion.of(context, Motion.standard),
+            curve: Motion.curve,
+            alignment: credit ? Alignment.centerLeft : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              child: Container(
+                height: 44,
+                decoration: ShapeDecoration(
+                  color: p.surface,
+                  shape: const StadiumBorder(),
+                  shadows: p.dark ? null : const [BoxShadow(color: Color(0x140B0C0E), blurRadius: 8, offset: Offset(0, 2))],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              option(EntryType.credit, creditLabel, CupertinoIcons.arrow_up_right),
+              option(EntryType.payment, paymentLabel, CupertinoIcons.arrow_down_left),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -276,22 +355,38 @@ class _Keypad extends StatelessWidget {
       child: Column(
         children: [
           for (final row in rows)
-            Row(
-              children: [
-                for (final k in row)
-                  Expanded(
-                    child: k == '.' && !decimals
-                        ? const SizedBox(height: 56)
-                        : CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(44, 56),
-                            onPressed: () => onKey(k),
-                            child: k == '⌫'
-                                ? Icon(CupertinoIcons.delete_left, color: p.text, semanticLabel: deleteLabel)
-                                : Text(k == '.' ? sep : k, style: TextStyles.title(p).copyWith(fontSize: 26)),
-                          ),
-                  ),
-              ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: Row(
+                children: [
+                  for (var i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.s),
+                    Expanded(
+                      child: row[i] == '.' && !decimals
+                          ? const SizedBox(height: 54)
+                          : Pressable(
+                              haptic: false,
+                              semanticLabel: row[i] == '⌫' ? deleteLabel : (row[i] == '.' ? sep : row[i]),
+                              onPressed: () => onKey(row[i]),
+                              child: ExcludeSemantics(
+                                child: Container(
+                                  height: 54,
+                                  alignment: Alignment.center,
+                                  decoration: ShapeDecoration(
+                                    color: row[i] == '⌫' || row[i] == '.' ? p.fill : p.surface,
+                                    shape: squircle(Radii.tile),
+                                  ),
+                                  child: row[i] == '⌫'
+                                      ? Icon(CupertinoIcons.delete_left, color: p.text, size: 22)
+                                      : Text(row[i] == '.' ? sep : row[i],
+                                          style: TextStyles.title(p).copyWith(fontSize: 24, fontWeight: FontWeight.w600)),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
+                ],
+              ),
             ),
         ],
       ),

@@ -51,7 +51,7 @@ void main() {
     final c = await pump(t, MemoryBackend(demoSnapshot(now)));
     expect(c.customers.first.name, 'Maria Lopez'); // highest balance in seed: 185.70
     expect(find.text('Owed to you'), findsOneWidget);
-    await t.enterText(find.byType(CupertinoSearchTextField), 'zzz');
+    await t.enterText(find.byType(CupertinoTextField), 'zzz');
     await t.pumpAndSettle();
     expect(find.text('No matches'), findsOneWidget);
   });

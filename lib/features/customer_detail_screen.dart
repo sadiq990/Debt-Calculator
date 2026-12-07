@@ -34,11 +34,13 @@ class CustomerDetailScreen extends StatelessWidget {
 
     final balance = ledger.balanceFor(c.id);
     final owes = balance > 0;
+    final status = owes ? l.owes : (balance == 0 ? l.settled : l.inCredit);
     final entries = ledger.entriesFor(c.id);
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: Text(c.name, overflow: TextOverflow.ellipsis),
+        border: null,
+        backgroundColor: p.bg,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           minimumSize: const Size(44, 44),
@@ -46,82 +48,72 @@ class CustomerDetailScreen extends StatelessWidget {
           child: Text(l.edit),
         ),
       ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(Space.l),
-                children: [
-                  AppCard(
-                    padding: const EdgeInsets.all(Space.xl),
-                    child: Column(
-                      children: [
-                        Text(l.balance, style: TextStyles.caption(p)),
-                        const SizedBox(height: Space.xs),
-                        Semantics(
-                          label: '${l.balance}: ${ledger.money(balance.abs())}, ${owes ? l.owes : (balance == 0 ? l.settled : l.inCredit)}',
-                          excludeSemantics: true,
-                          child: Column(
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(ledger.money(balance.abs()),
-                                    style: TextStyles.display(p).copyWith(color: owes ? p.owes : p.settled)),
-                              ),
-                              const SizedBox(height: Space.s),
-                              BalanceTag(label: owes ? l.owes : (balance == 0 ? l.settled : l.inCredit), owes: owes),
-                            ],
-                          ),
-                        ),
-                        if (c.phone != null || c.note != null) ...[
-                          const SizedBox(height: Space.m),
-                          if (c.phone != null) Text(c.phone!, style: TextStyles.body(p).copyWith(color: p.muted)),
-                          if (c.note != null)
-                            Text(c.note!, textAlign: TextAlign.center, style: TextStyles.caption(p)),
-                        ],
-                        const SizedBox(height: Space.l),
-                        Builder(
-                          builder: (btnCtx) => BigButton(
-                            label: l.remind,
-                            icon: CupertinoIcons.chat_bubble_text,
-                            tone: ButtonTone.plain,
-                            onPressed: owes ? () => showReminder(btnCtx, c) : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Space.xl),
-                  Text(l.historyTitle, style: TextStyles.title(p)),
-                  const SizedBox(height: Space.s),
-                  if (entries.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.xl),
-                      child: Text(l.historyEmpty, textAlign: TextAlign.center, style: TextStyles.body(p).copyWith(color: p.muted)),
-                    )
-                  else
-                    AppCard(
-                      padding: EdgeInsets.zero,
+      child: Stack(
+        children: [
+          ListView(
+            padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 140),
+            children: [
+              Center(child: Avatar(name: c.name, seed: c.id, size: 72)),
+              const SizedBox(height: Space.m),
+              Text(c.name, textAlign: TextAlign.center, style: TextStyles.title(p).copyWith(fontSize: 24)),
+              if (c.phone != null || c.note != null) ...[
+                const SizedBox(height: Space.xs),
+                Text([c.phone, c.note].whereType<String>().join(' · '),
+                    textAlign: TextAlign.center, style: TextStyles.caption(p).copyWith(fontSize: 14)),
+              ],
+              const SizedBox(height: Space.xl),
+              Surface(
+                padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.l),
+                child: Column(
+                  children: [
+                    Semantics(
+                      label: '${l.balance}: ${ledger.money(balance.abs())}, $status',
+                      excludeSemantics: true,
                       child: Column(
                         children: [
-                          for (var i = 0; i < entries.length; i++) ...[
-                            if (i > 0) Container(height: 1, margin: const EdgeInsets.only(left: 60), color: p.divider),
-                            _EntryRow(entry: entries[i]),
-                          ],
+                          Text(l.balance, style: TextStyles.section(p)),
+                          const SizedBox(height: Space.s),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(ledger.money(balance.abs()),
+                                style: TextStyles.hero(owes ? p.owes : (balance == 0 ? p.text : p.settled))),
+                          ),
+                          const SizedBox(height: Space.s),
+                          StatusLabel(label: status, color: owes ? p.owes : p.settled),
                         ],
                       ),
                     ),
-                ],
+                    const SizedBox(height: Space.l),
+                    Builder(
+                      builder: (btnCtx) => PillButton(
+                        label: l.remind,
+                        icon: CupertinoIcons.paperplane_fill,
+                        tone: ButtonTone.tinted,
+                        onPressed: owes ? () => showReminder(btnCtx, c) : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
-              decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.divider))),
+              SectionHeader(l.historyTitle),
+              if (entries.isEmpty)
+                Surface(
+                  padding: const EdgeInsets.all(Space.xl),
+                  child: Text(l.historyEmpty, textAlign: TextAlign.center, style: TextStyles.body(p).copyWith(color: p.muted)),
+                )
+              else
+                GroupedList(inset: 64, children: [for (final e in entries) _EntryRow(entry: e)]),
+            ],
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: GlassBar(
               child: Row(
                 children: [
                   Expanded(
-                    child: BigButton(
+                    child: PillButton(
                       label: l.giveCredit,
                       icon: CupertinoIcons.plus,
                       tone: ButtonTone.owes,
@@ -130,7 +122,7 @@ class CustomerDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: Space.m),
                   Expanded(
-                    child: BigButton(
+                    child: PillButton(
                       label: l.getPayment,
                       icon: CupertinoIcons.minus,
                       tone: ButtonTone.settled,
@@ -140,8 +132,8 @@ class CustomerDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -160,17 +152,17 @@ class _EntryRow extends StatelessWidget {
     final color = credit ? p.owes : p.settled;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
+    return Pressable(
+      haptic: false,
       onPressed: () => context.push('/entry/${entry.id}/edit'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.m),
+        padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 14),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(color: credit ? p.owesTint : p.settledTint, shape: BoxShape.circle),
+              width: 36,
+              height: 36,
+              decoration: ShapeDecoration(color: credit ? p.owesTint : p.settledTint, shape: squircle(12)),
               child: Icon(credit ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_left, size: 16, color: color),
             ),
             const SizedBox(width: Space.m),
@@ -179,6 +171,7 @@ class _EntryRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(credit ? l.gaveCreditLabel : l.gotPaymentLabel, style: TextStyles.headline(p).copyWith(fontSize: 15)),
+                  const SizedBox(height: 2),
                   Text(
                     [DateFormat.yMMMd(locale).format(entry.date), if (entry.note != null) entry.note!].join(' · '),
                     maxLines: 1,
@@ -188,7 +181,7 @@ class _EntryRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text('${credit ? '+' : '−'}${ledger.money(entry.amountMinor)}', style: TextStyles.amount(p, color, size: 16)),
+            Text('${credit ? '+' : '−'}${ledger.money(entry.amountMinor)}', style: TextStyles.amount(color, size: 16)),
           ],
         ),
       ),

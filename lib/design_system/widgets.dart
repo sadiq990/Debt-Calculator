@@ -1,118 +1,205 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.l), this.color});
+/// Borderless surface with continuous corners and a soft shadow.
+class Surface extends StatelessWidget {
+  const Surface({super.key, required this.child, this.padding = const EdgeInsets.all(Space.l), this.radius = Radii.card});
 
   final Widget child;
   final EdgeInsets padding;
-  final Color? color;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? p.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: p.divider),
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: p.surface,
+        shape: squircle(radius, side: p.dark ? BorderSide(color: p.divider, width: 0.5) : BorderSide.none),
+        shadows: p.dark
+            ? null
+            : const [
+                BoxShadow(color: Color(0x0A0B0C0E), blurRadius: 2, offset: Offset(0, 1)),
+                BoxShadow(color: Color(0x0D0B0C0E), blurRadius: 24, offset: Offset(0, 8)),
+              ],
       ),
-      child: child,
+      child: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(radius),
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }
 
-/// Balance with colour AND a word, never colour alone.
-class BalanceTag extends StatelessWidget {
-  const BalanceTag({super.key, required this.label, required this.owes, this.settled = false});
+/// Tap target with a subtle press scale (no layout shift) + selection haptic.
+class Pressable extends StatefulWidget {
+  const Pressable({super.key, required this.child, required this.onPressed, this.semanticLabel, this.haptic = true});
 
-  final String label;
-  final bool owes;
-  final bool settled;
+  final Widget child;
+  final VoidCallback? onPressed;
+  final String? semanticLabel;
+  final bool haptic;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    final fg = owes ? p.owes : p.settled;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
-      decoration: BoxDecoration(
-        color: owes ? p.owesTint : p.settledTint,
-        borderRadius: BorderRadius.circular(99),
+    final enabled = widget.onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: enabled ? (_) => _set(true) : null,
+        onTapCancel: () => _set(false),
+        onTapUp: enabled ? (_) => _set(false) : null,
+        onTap: enabled
+            ? () {
+                if (widget.haptic) HapticFeedback.selectionClick();
+                widget.onPressed!();
+              }
+            : null,
+        child: AnimatedScale(
+          scale: _down ? 0.97 : 1,
+          duration: Motion.of(context, Motion.press),
+          curve: Motion.curve,
+          child: AnimatedOpacity(
+            opacity: !enabled ? 0.38 : (_down ? 0.85 : 1),
+            duration: Motion.of(context, Motion.press),
+            child: widget.child,
+          ),
+        ),
       ),
-      child: Text(label, style: TextStyles.caption(p).copyWith(color: fg, fontWeight: FontWeight.w600)),
     );
   }
 }
 
-enum ButtonTone { primary, owes, settled, plain }
+enum ButtonTone { ink, owes, settled, tinted }
 
-/// Large, 56pt tall action button with haptics.
-class BigButton extends StatelessWidget {
-  const BigButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.icon,
-    this.tone = ButtonTone.primary,
-  });
+/// Capsule button, 54pt tall.
+class PillButton extends StatelessWidget {
+  const PillButton({super.key, required this.label, required this.onPressed, this.icon, this.tone = ButtonTone.ink, this.expand = true});
 
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
   final ButtonTone tone;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final (bg, fg) = switch (tone) {
-      ButtonTone.primary => (p.primary, p.onPrimary),
-      ButtonTone.owes => (p.owes, CupertinoColors.white),
-      ButtonTone.settled => (p.settled, CupertinoColors.white),
-      ButtonTone.plain => (p.surface, p.text),
+      ButtonTone.ink => (p.ink, p.onInk),
+      ButtonTone.owes => (p.owes, p.dark ? const Color(0xFF1A0A08) : CupertinoColors.white),
+      ButtonTone.settled => (p.settled, p.dark ? const Color(0xFF04170D) : CupertinoColors.white),
+      ButtonTone.tinted => (p.fill, p.text),
     };
-    return Semantics(
-      button: true,
-      label: label,
-      child: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(44, 56),
-        onPressed: onPressed == null
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                onPressed!();
-              },
-        child: AnimatedOpacity(
-          duration: Motion.tap,
-          opacity: onPressed == null ? 0.4 : 1,
-          child: Container(
-            height: 56,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: Space.l),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: tone == ButtonTone.plain ? Border.all(color: p.divider) : null,
-            ),
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[Icon(icon, color: fg, size: 20), const SizedBox(width: Space.s)],
-                  Flexible(
-                    child: Text(label,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.headline(p).copyWith(color: fg)),
-                  ),
-                ],
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: label,
+      child: ExcludeSemantics(
+        child: Container(
+          height: 54,
+          width: expand ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+          decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[Icon(icon, color: fg, size: 19), const SizedBox(width: Space.s)],
+              Flexible(
+                child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyles.headline(p).copyWith(color: fg)),
               ),
-            ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Frosted bar pinned to the bottom safe area (closest honest Flutter take on
+/// iOS 26 floating controls; no fake refraction).
+class GlassBar extends StatelessWidget {
+  const GlassBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [p.bg.withValues(alpha: 0.55), p.bg.withValues(alpha: 0.9)],
+            ),
+          ),
+          padding: EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, MediaQuery.paddingOf(context).bottom + Space.m),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Status word with a dot: colour is never the only signal.
+class StatusLabel extends StatelessWidget {
+  const StatusLabel({super.key, required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 5),
+        Text(label, style: TextStyles.caption(p).copyWith(fontSize: 12, fontWeight: FontWeight.w500)),
+      ],
+    );
+  }
+}
+
+class Avatar extends StatelessWidget {
+  const Avatar({super.key, required this.name, required this.seed, this.size = 44});
+  final String name;
+  final int seed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = Palette.of(context).avatar(seed);
+    final initials = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w.characters.first.toUpperCase()).join();
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(color: bg, shape: squircle(size * 0.36)),
+        child: Text(initials,
+            style: TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w700, fontSize: size * 0.36, color: fg, letterSpacing: -0.3)),
       ),
     );
   }
@@ -131,20 +218,23 @@ class StateMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     return Padding(
-      padding: const EdgeInsets.all(Space.xxl),
+      padding: const EdgeInsets.symmetric(horizontal: Space.xxl, vertical: Space.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(color: p.surface, shape: BoxShape.circle, border: Border.all(color: p.divider)),
-            child: Icon(icon, size: 32, color: p.primary),
+            width: 76,
+            height: 76,
+            decoration: ShapeDecoration(color: p.ink, shape: squircle(26)),
+            child: Icon(icon, size: 34, color: p.highlight),
           ),
-          const SizedBox(height: Space.l),
-          Text(title, textAlign: TextAlign.center, style: TextStyles.title(p)),
+          const SizedBox(height: Space.xl),
+          Text(title, textAlign: TextAlign.center, style: TextStyles.title(p).copyWith(fontSize: 24)),
           const SizedBox(height: Space.s),
-          Text(body, textAlign: TextAlign.center, style: TextStyles.body(p).copyWith(color: p.muted)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Text(body, textAlign: TextAlign.center, style: TextStyles.body(p).copyWith(color: p.muted)),
+          ),
           if (action != null) ...[const SizedBox(height: Space.xl), action!],
         ],
       ),
@@ -193,7 +283,7 @@ Future<void> showMessage(BuildContext context, String message, {required String 
       ),
     );
 
-/// Grouped form field with a label above and an error below.
+/// Label above, error below; label is always visible (not placeholder-only).
 class LabeledField extends StatelessWidget {
   const LabeledField({super.key, required this.label, required this.child, this.error});
 
@@ -207,16 +297,24 @@ class LabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyles.caption(p).copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: Space.xs),
+        Padding(
+          padding: const EdgeInsets.only(left: Space.xs, bottom: Space.s),
+          child: Text(label, style: TextStyles.section(p)),
+        ),
         child,
         AnimatedSize(
-          duration: Motion.tap,
+          duration: Motion.of(context, Motion.press),
           child: error == null
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.only(top: Space.xs),
-                  child: Text(error!, style: TextStyles.caption(p).copyWith(color: p.owes)),
+                  padding: const EdgeInsets.only(top: Space.s, left: Space.xs),
+                  child: Row(
+                    children: [
+                      Icon(CupertinoIcons.exclamationmark_circle_fill, size: 14, color: p.owes),
+                      const SizedBox(width: Space.xs),
+                      Expanded(child: Text(error!, style: TextStyles.caption(p).copyWith(color: p.owes))),
+                    ],
+                  ),
                 ),
         ),
       ],
@@ -235,6 +333,8 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.hasError = false,
     this.onSubmitted,
+    this.onChanged,
+    this.prefix,
   });
 
   final TextEditingController controller;
@@ -245,6 +345,8 @@ class AppTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final bool hasError;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final IconData? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -258,13 +360,61 @@ class AppTextField extends StatelessWidget {
       minLines: 1,
       textCapitalization: textCapitalization,
       onSubmitted: onSubmitted,
+      onChanged: onChanged,
+      cursorColor: p.ink,
+      prefix: prefix == null
+          ? null
+          : Padding(padding: const EdgeInsets.only(left: Space.m), child: Icon(prefix, size: 18, color: p.muted)),
       style: TextStyles.body(p),
-      placeholderStyle: TextStyles.body(p).copyWith(color: p.muted.withValues(alpha: 0.7)),
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 14),
+      placeholderStyle: TextStyles.body(p).copyWith(color: p.muted.withValues(alpha: 0.75)),
+      padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 15),
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(Radii.field),
-        border: Border.all(color: hasError ? p.owes : p.divider, width: hasError ? 1.5 : 1),
+        border: hasError ? Border.all(color: p.owes, width: 1.5) : Border.all(color: p.divider),
+      ),
+    );
+  }
+}
+
+/// Grouped rows inside one surface with inset hairlines (iOS list style).
+class GroupedList extends StatelessWidget {
+  const GroupedList({super.key, required this.children, this.inset = 0});
+  final List<Widget> children;
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Surface(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Padding(padding: EdgeInsets.only(left: inset), child: Container(height: 0.5, color: p.divider)),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, Space.xs, Space.s),
+      child: Row(
+        children: [
+          Expanded(child: Semantics(header: true, child: Text(text, style: TextStyles.title(p).copyWith(fontSize: 20)))),
+          ?trailing,
+        ],
       ),
     );
   }

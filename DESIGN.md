@@ -1,8 +1,10 @@
-# Design — "Ledger Ink"
-- **Identity:** a modern take on the paper credit book: warm paper surfaces, deep ink navy, numbers as the hero (large, tabular). Calm, trustworthy, no fintech neon.
-- **Palette light:** bg #F7F4EE (paper) · surface #FFFFFF · ink/primary #1D3557 · text #1A1D21 · muted #6B7078 · divider #E6E1D8 · owes #C8312B · settled #1F7A4D · accent (Remind) #25A06A
-- **Palette dark:** bg #111315 · surface #1A1D21 · primary #8FB3E8 · text #F2F0EC · muted #9AA0A8 · divider #2A2E34 · owes #FF7A70 · settled #5CCB8F
-- **Fonts (bundled, OFL):** Bricolage Grotesque (headings, balance numbers) + Inter (body, tabular figures `tnum`).
-- **Tokens:** spacing 4/8/12/16/24/32 · radius 10 (fields) / 16 (cards) / 28 (sheets) · elevation: none — hairline borders + one soft shadow for the summary card · motion 150 ms (tap), 250 ms (sheet), easeOutCubic.
-- **Icons:** Cupertino icons, 1.5 px line feel.
-- **HIG notes:** CupertinoNavigationBar large titles; sheets for add/edit; haptic light on save, medium on delete; 44 pt min targets; Dynamic Type up to ~1.6×; red/green always paired with sign + label (not colour alone). Liquid Glass: native only in SwiftUI/UIKit — Flutter cannot render it faithfully; use subtle blur on the nav bar only (BackdropFilter), no fakes.
+# Design — "Ink" (v2, modern iOS)
+- **Identity:** monochrome ink + one lime highlight; numbers are the hero. Borderless surfaces, continuous (superellipse) corners, capsule buttons, frosted bottom bars. Replaces v1 "Ledger Ink" (paper + navy, bordered cards) which read as dated.
+- **Palette light:** bg #F4F5F7 · surface #FFFFFF · fill #EBEDF0 · text #0B0C0E · muted #656B76 · divider #E6E8EC · ink #0B0C0E/onInk #FFFFFF · hero gradient #262A33→#0B0C0E · highlight #D4F75A · owes #D92D20 · settled #067647
+- **Palette dark:** bg #000000 · surface #151518 · fill #232327 · text #F5F5F7 · muted #A1A6AF · divider #2A2A2F · ink #F5F5F7/onInk #0B0C0E · hero #2A2D36→#16171B · owes #FF7B6E · settled #43D98E
+- **Avatars:** 8 soft hues hashed by customer id, squircle.
+- **Fonts (bundled, OFL):** Bricolage Grotesque 600/700 (titles, amounts, tabular) + Inter 400/500/600 (UI).
+- **Tokens:** spacing 4/8/12/16/24/32/48 · radius field 14 / tile 18 / card 24 / hero 30 (superellipse) · shadows: light only, 2-layer soft; dark uses 0.5 px hairline · motion press 120 ms, standard 240 ms easeOutCubic, zero under Reduce Motion.
+- **Components:** Surface, GroupedList (inset hairlines), PillButton (ink/owes/settled/tinted), GlassBar (blur 24), Pressable (0.97 scale, no layout shift), StatusLabel (dot + word), Avatar, capsule type toggle, tile keypad.
+- **HIG notes:** 44 pt targets; status never colour-only; large titles on Home; sheets for forms. Liquid Glass: Flutter has no native material — we use honest BackdropFilter blur on bottom bars only, no fake refraction.
+- **Source:** ui-ux-pro-max (Swiss minimalism rules + pro-rules checklist; its gold/purple palette was rejected as off-product).
