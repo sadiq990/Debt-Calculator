@@ -4,3 +4,8 @@
 | 2026-12-07 | ChangeNotifier instead of Riverpod | Idea file explicitly forbids large state frameworks | Riverpod (factory default) |
 | 2026-12-07 | go_router kept | Needed for DEMO_MODE direct routes | Navigator 1.0 |
 | 2026-12-07 | Local preview = Chrome (web); idea's Windows/Android testing not used | Factory rule: Chrome 440x956; no Android setup | Windows desktop |
+| 2026-12-07 | Balance computed in Dart from loaded entries, not SQL | Same logic for SQLite and web memory backend; still never stored | SQL SUM query |
+| 2026-12-07 | Web preview uses in-memory backend | drift on web needs downloaded sqlite3.wasm; web is preview only | Download wasm |
+| 2026-12-07 | drift_flutter instead of sqlite3_flutter_libs | sqlite3_flutter_libs is end-of-life (0.6.0+eol) | — |
+| 2026-12-07 | CSV cells starting with = + - @ get a ' prefix (incl. +phones) | Prevents spreadsheet formula injection | Raw values |
+| 2026-12-07 | No LSApplicationQueriesSchemes | We call launchUrl directly, not canLaunchUrl | — |

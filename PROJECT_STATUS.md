@@ -1,6 +1,6 @@
-- **Phase/Gate:** G1 (awaiting approval)
-- **Done:** Flutter project (ios, web), git init, docs.
+- **Phase/Gate:** G2 (awaiting owner)
+- **Done:** all 5 MVP features, 5 screens, design system, l10n (EN), DEMO_MODE; 18 tests pass; analyze clean; Chrome preview checked at 440x956.
 - **In progress:** —
-- **Blockers:** real bundle ID (placeholder com.example.borrow); app name availability.
-- **Exact next action:** after G1 approval, build design system then Customers feature.
-- **Last verified checkpoint:** initial commit
+- **Blockers:** bundled fonts (download needs owner OK); real bundle ID; name check.
+- **Exact next action:** owner approves font download → bundle Bricolage Grotesque + Inter; then Design Studio (/design).
+- **Last verified checkpoint:** see git log (G2 commit)
