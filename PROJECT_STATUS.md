@@ -1,0 +1,6 @@
+- **Phase/Gate:** G1 (awaiting approval)
+- **Done:** Flutter project (ios, web), git init, docs.
+- **In progress:** —
+- **Blockers:** real bundle ID (placeholder com.example.borrow); app name availability.
+- **Exact next action:** after G1 approval, build design system then Customers feature.
+- **Last verified checkpoint:** initial commit

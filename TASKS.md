@@ -1,0 +1,9 @@
+- [ ] Add packages (drift, sqlite3_flutter_libs, go_router, url_launcher, share_plus, file_picker, intl) — `flutter pub get` ok
+- [ ] Design system (tokens, theme, fonts, widgets) — analyze clean, Chrome 440x956
+- [ ] DB schema + money + balance query — unit tests pass
+- [ ] Customers feature — widget test + Chrome check
+- [ ] Transactions feature — balance tests + ≤3 taps
+- [ ] Reminder — URL builder unit tests (wa.me, sms:)
+- [ ] Summary header — test today's totals
+- [ ] Settings + CSV + JSON backup/restore — round-trip tests
+- [ ] DEMO_MODE seed + routes — Chrome screenshots
