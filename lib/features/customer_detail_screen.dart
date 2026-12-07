@@ -158,7 +158,6 @@ class CustomerDetailScreen extends StatelessWidget {
                     child: PillButton(
                       label: l.giveCredit,
                       icon: CupertinoIcons.plus,
-                      tone: ButtonTone.owes,
                       onPressed: () => context.push('/customer/${c.id}/entry/new?type=credit'),
                     ),
                   ),
@@ -166,8 +165,9 @@ class CustomerDetailScreen extends StatelessWidget {
                   Expanded(
                     child: PillButton(
                       label: l.getPayment,
-                      icon: CupertinoIcons.minus,
-                      tone: ButtonTone.settled,
+                      icon: CupertinoIcons.arrow_down_left,
+                      tone: ButtonTone.tinted,
+                      iconColor: p.settled,
                       onPressed: () => context.push('/customer/${c.id}/entry/new?type=payment'),
                     ),
                   ),

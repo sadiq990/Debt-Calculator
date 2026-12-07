@@ -5,6 +5,6 @@
 - **Avatars:** 8 soft hues hashed by customer id, squircle.
 - **Fonts (bundled, OFL):** Bricolage Grotesque 600/700 (titles, amounts, tabular) + Inter 400/500/600 (UI).
 - **Tokens:** spacing 4/8/12/16/24/32/48 · radius field 14 / tile 18 / card 24 / hero 30 (superellipse) · shadows: light only, 2-layer soft; dark uses 0.5 px hairline · motion press 120 ms, standard 240 ms easeOutCubic, zero under Reduce Motion.
-- **Components:** Surface, GroupedList (inset hairlines), PillButton (ink/owes/settled/tinted), GlassBar (blur 24), Pressable (0.97 scale, no layout shift), StatusLabel (dot + word), Avatar, capsule type toggle, tile keypad.
+- **Components:** Surface, GroupedList (inset hairlines), PillButton (ink primary / tinted secondary; red/green only in amounts + icons), GlassBar (blur 24), Pressable (0.97 scale, no layout shift), StatusLabel (dot + word), Avatar, capsule type toggle, tile keypad.
 - **HIG notes:** 44 pt targets; status never colour-only; large titles on Home; sheets for forms. Liquid Glass: Flutter has no native material — we use honest BackdropFilter blur on bottom bars only, no fake refraction.
 - **Source:** ui-ux-pro-max (Swiss minimalism rules + pro-rules checklist; its gold/purple palette was rejected as off-product).

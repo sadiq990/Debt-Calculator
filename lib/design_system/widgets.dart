@@ -88,11 +88,13 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-enum ButtonTone { ink, owes, settled, tinted }
+/// ink = the one primary action on a screen; tinted = secondary.
+/// Semantic red/green live in amounts and icons, not button fills.
+enum ButtonTone { ink, tinted }
 
 /// Capsule button, 54pt tall.
 class PillButton extends StatelessWidget {
-  const PillButton({super.key, required this.label, required this.onPressed, this.icon, this.tone = ButtonTone.ink, this.expand = true});
+  const PillButton({super.key, required this.label, required this.onPressed, this.icon, this.tone = ButtonTone.ink, this.expand = true, this.iconColor});
 
   final String label;
   final IconData? icon;
@@ -100,13 +102,14 @@ class PillButton extends StatelessWidget {
   final ButtonTone tone;
   final bool expand;
 
+  /// Optional semantic tint for the icon only (e.g. green for payment).
+  final Color? iconColor;
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final (bg, fg) = switch (tone) {
       ButtonTone.ink => (p.ink, p.onInk),
-      ButtonTone.owes => (p.owes, p.dark ? const Color(0xFF1A0A08) : CupertinoColors.white),
-      ButtonTone.settled => (p.settled, p.dark ? const Color(0xFF04170D) : CupertinoColors.white),
       ButtonTone.tinted => (p.fill, p.text),
     };
     return Pressable(
@@ -122,7 +125,7 @@ class PillButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[Icon(icon, color: fg, size: 19), const SizedBox(width: Space.s)],
+              if (icon != null) ...[Icon(icon, color: iconColor ?? fg, size: 19), const SizedBox(width: Space.s)],
               Flexible(
                 child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyles.headline(p).copyWith(color: fg)),
               ),

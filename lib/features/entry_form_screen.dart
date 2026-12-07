@@ -252,7 +252,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
               child: PillButton(
                 label: l.save,
-                tone: credit ? ButtonTone.owes : ButtonTone.settled,
                 onPressed: _saving ? null : _save,
               ),
             ),
