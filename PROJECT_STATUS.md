@@ -3,4 +3,4 @@
 - **In progress:** —
 - **Blockers:** real bundle ID; name check.
 - **Exact next action:** owner runs /design in Design Studio (G3).
-- **Last verified checkpoint:** see git log (G2 commit)
+- **Last verified checkpoint:** 0661fd5 (pushed to github.com/sadiq990/Debt-Calculator main)
