@@ -589,6 +589,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get filterOverdue;
+
+  /// No description provided for @overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @quietDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment for {days} days'**
+  String quietDays(int days);
+
+  /// No description provided for @noOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is overdue'**
+  String get noOverdueTitle;
+
+  /// No description provided for @noOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers show up here when a promised date has passed or they have not paid for 30 days.'**
+  String get noOverdueBody;
+
+  /// No description provided for @dueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised to pay on (optional)'**
+  String get dueDateLabel;
+
+  /// No description provided for @dueDateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dueDateNone;
+
+  /// No description provided for @clearDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDueDate;
+
+  /// No description provided for @statement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statement;
+
+  /// No description provided for @statementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} · Statement for {name}'**
+  String statementTitle(String shop, String name);
+
+  /// No description provided for @statementBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance owed: {amount}'**
+  String statementBalance(String amount);
+
+  /// No description provided for @statementSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {amount} — all settled. Thank you!'**
+  String statementSettled(String amount);
+
+  /// No description provided for @statementDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised to pay on {date}.'**
+  String statementDue(String date);
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} promised to pay today'**
+  String notifTitle(String name);
+
+  /// No description provided for @notifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {amount}. Tap to open Borrow and send a reminder.'**
+  String notifBody(String amount);
+
+  /// No description provided for @notifDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Borrow. Turn them on in Settings to get a reminder on the promised day.'**
+  String get notifDenied;
+
+  /// No description provided for @securitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get securitySection;
+
+  /// No description provided for @faceIdLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock with Face ID'**
+  String get faceIdLock;
+
+  /// No description provided for @faceIdLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID or passcode when Borrow opens'**
+  String get faceIdLockHint;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your credit book'**
+  String get unlockReason;
+
+  /// No description provided for @lockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow is locked'**
+  String get lockedTitle;
+
+  /// No description provided for @lockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers\' balances are protected.'**
+  String get lockedBody;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @authUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID or a passcode is not set up on this iPhone.'**
+  String get authUnavailable;
 }
 
 class _AppLocalizationsDelegate

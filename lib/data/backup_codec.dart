@@ -19,6 +19,7 @@ String encodeBackup(Snapshot s) => const JsonEncoder.withIndent('  ').convert({
             'name': c.name,
             'phone': c.phone,
             'note': c.note,
+            'dueDate': c.dueDate?.toIso8601String(),
             'createdAt': c.createdAt.toIso8601String(),
           },
       ],
@@ -60,6 +61,7 @@ Snapshot decodeBackup(String source) {
           name: c['name'] as String,
           phone: c['phone'] as String?,
           note: c['note'] as String?,
+          dueDate: c['dueDate'] == null ? null : DateTime.parse(c['dueDate'] as String),
           createdAt: DateTime.parse(c['createdAt'] as String),
         ),
     ];

@@ -12,7 +12,7 @@ final t0 = DateTime(2026, 12, 7, 10);
 
 Snapshot sample() => Snapshot(
       customers: [
-        Customer(id: 1, name: 'Aylin "Ay" Kaya', phone: '+90 532 000 0000', createdAt: t0),
+        Customer(id: 1, name: 'Aylin "Ay" Kaya', phone: '+90 532 000 0000', dueDate: DateTime(2026, 12, 15), createdAt: t0),
         Customer(id: 2, name: '=cmd', note: 'line1\nline2', createdAt: t0),
       ],
       entries: [
@@ -52,6 +52,8 @@ void backendContract(String name, LedgerBackend Function() make) {
       expect(s.customers.map((c) => c.id).toSet(), {1, 2});
       expect(s.entries.map((e) => e.id).toSet(), {3, 4, 5});
       expect(s.settings[SettingKeys.currencyCode], 'EUR');
+      expect(s.customers.firstWhere((c) => c.id == 1).dueDate, DateTime(2026, 12, 15));
+      expect(s.customers.firstWhere((c) => c.id == 2).dueDate, isNull);
       final newId = await b.insertCustomer(Customer(id: 0, name: 'new', createdAt: t0));
       expect({1, 2}.contains(newId), isFalse);
     });
@@ -68,6 +70,8 @@ void main() {
       final s = decodeBackup(encodeBackup(sample()));
       expect(s.customers.first.name, 'Aylin "Ay" Kaya');
       expect(s.customers.last.note, 'line1\nline2');
+      expect(s.customers.first.dueDate, DateTime(2026, 12, 15));
+      expect(s.customers.last.dueDate, isNull);
       expect(s.entries.map((e) => (e.id, e.customerId, e.type, e.amountMinor, e.date)),
           sample().entries.map((e) => (e.id, e.customerId, e.type, e.amountMinor, e.date)));
       expect(s.settings, sample().settings);

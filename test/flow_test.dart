@@ -1,6 +1,8 @@
 import 'package:borrow/app.dart';
 import 'package:borrow/data/memory_backend.dart';
 import 'package:borrow/demo/demo_seed.dart';
+import 'package:borrow/domain/models.dart';
+import 'package:borrow/platform/app_lock.dart';
 import 'package:borrow/state/ledger_controller.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,13 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final now = DateTime(2026, 12, 7, 12);
 
-  Future<LedgerController> pump(WidgetTester t, MemoryBackend b, {String at = '/'}) async {
+  Future<LedgerController> pump(WidgetTester t, MemoryBackend b, {String at = '/', Authenticator auth = const NoAuthenticator()}) async {
     t.view.physicalSize = const Size(440, 956) * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     final c = LedgerController(b, clock: () => now, deviceLocale: 'en-US');
     await c.load();
-    await t.pumpWidget(BorrowApp(controller: c, initialLocation: at));
+    await t.pumpWidget(BorrowApp(controller: c, initialLocation: at, authenticator: auth));
     await t.pumpAndSettle();
     return c;
   }
@@ -69,4 +71,47 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Owed to you'), findsOneWidget);
   });
+
+  testWidgets('overdue filter: promised date passed or 30 quiet days', (t) async {
+    final c = await pump(t, MemoryBackend(demoSnapshot(now)));
+    expect(c.overdueCustomers.map((x) => x.name), ['Priya Sharma', 'Kwame Mensah']);
+    await t.tap(find.text('Overdue').first);
+    await t.pumpAndSettle();
+    expect(find.text('Priya Sharma'), findsOneWidget);
+    expect(find.text('Maria Lopez'), findsNothing);
+    await t.tap(find.text('All'));
+    await t.pumpAndSettle();
+    expect(find.text('Maria Lopez'), findsOneWidget);
+  });
+
+  testWidgets('app lock: locked until authentication succeeds', (t) async {
+    final auth = _FakeAuth();
+    final seeded = demoSnapshot(now);
+    await pump(
+      t,
+      MemoryBackend(Snapshot(customers: seeded.customers, entries: seeded.entries, settings: {...seeded.settings, SettingKeys.appLock: 'true'})),
+      auth: auth,
+    );
+    expect(find.text('Borrow is locked'), findsOneWidget);
+    expect(find.text('Owed to you'), findsNothing);
+    expect(auth.calls, greaterThanOrEqualTo(1)); // prompted automatically
+
+    auth.result = true;
+    await t.tap(find.text('Unlock'));
+    await t.pumpAndSettle();
+    expect(find.text('Borrow is locked'), findsNothing);
+    expect(find.text('Owed to you'), findsOneWidget);
+  });
+}
+
+class _FakeAuth implements Authenticator {
+  bool result = false;
+  int calls = 0;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<bool> authenticate(String reason) async {
+    calls++;
+    return result;
+  }
 }

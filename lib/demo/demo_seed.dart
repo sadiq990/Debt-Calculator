@@ -36,9 +36,18 @@ Snapshot demoSnapshot(DateTime now) {
     (11, 7, true, 4780, null), (11, 0, true, 1260, 'Bread'),
   ];
 
+  // Promised dates: Aylin in 3 days, Kwame 2 days ago (overdue).
+  final due = {3: day.add(const Duration(days: 3)), 9: day.subtract(const Duration(days: 2))};
   final customers = [
     for (var i = 0; i < people.length; i++)
-      Customer(id: i + 1, name: people[i].$1, phone: people[i].$2, note: people[i].$3, createdAt: ago(60)),
+      Customer(
+        id: i + 1,
+        name: people[i].$1,
+        phone: people[i].$2,
+        note: people[i].$3,
+        dueDate: due[i + 1],
+        createdAt: ago(60),
+      ),
   ];
   final entries = [
     for (var i = 0; i < moves.length; i++)

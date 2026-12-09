@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/phone.dart';
@@ -22,6 +24,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
   final _phone = TextEditingController();
   final _note = TextEditingController();
   String? _nameError, _phoneError;
+  DateTime? _due, _originalDue;
   bool _saving = false, _loaded = false;
 
   @override
@@ -33,6 +36,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     _name.text = c?.name ?? '';
     _phone.text = c?.phone ?? '';
     _note.text = c?.note ?? '';
+    _due = _originalDue = c?.dueDate;
   }
 
   @override
@@ -59,12 +63,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     final ledger = LedgerScope.read(context);
     try {
       if (widget.customerId == null) {
-        final id = await ledger.addCustomer(name: _name.text.trim(), phone: _clean(_phone), note: _clean(_note));
+        final id = await ledger.addCustomer(name: _name.text.trim(), phone: _clean(_phone), note: _clean(_note), dueDate: _due);
+        await _askNotificationsIfNeeded(ledger);
         HapticFeedback.lightImpact();
         if (mounted) context.pushReplacement('/customer/$id');
       } else {
         final c = ledger.customer(widget.customerId!)!;
-        await ledger.updateCustomer(c.copyWith(name: _name.text.trim()).withOptional(phone: _clean(_phone), note: _clean(_note)));
+        await ledger.updateCustomer(c.copyWith(name: _name.text.trim()).withOptional(phone: _clean(_phone), note: _clean(_note), dueDate: _due));
+        await _askNotificationsIfNeeded(ledger);
         HapticFeedback.lightImpact();
         if (mounted) context.pop();
       }
@@ -74,6 +80,47 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         await showMessage(context, l.errorBody, ok: l.ok);
       }
     }
+  }
+
+  /// First time a promised date is set: ask iOS for notification permission.
+  Future<void> _askNotificationsIfNeeded(LedgerController ledger) async {
+    if (kIsWeb || _due == null || _due == _originalDue) return;
+    final l = AppLocalizations.of(context);
+    final granted = await ledger.requestNotificationPermission();
+    if (!granted && mounted) await showMessage(context, l.notifDenied, ok: l.ok);
+  }
+
+  Future<void> _pickDue() async {
+    final l = AppLocalizations.of(context);
+    final p = Palette.of(context);
+    final now = LedgerScope.read(context).now;
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = _due != null && !_due!.isBefore(today) ? _due! : today.add(const Duration(days: 7));
+    var picked = initial;
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => Container(
+        height: 320,
+        color: p.surface,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Align(alignment: Alignment.centerRight, child: CupertinoButton(onPressed: () => Navigator.pop(ctx), child: Text(l.done))),
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: initial,
+                  minimumDate: today,
+                  onDateTimeChanged: (d) => picked = DateTime(d.year, d.month, d.day),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    setState(() => _due = picked);
   }
 
   Future<void> _delete() async {
@@ -143,6 +190,54 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             LabeledField(
               label: l.noteLabel,
               child: AppTextField(controller: _note, placeholder: l.notePlaceholder, maxLines: 4),
+            ),
+            const SizedBox(height: Space.l),
+            LabeledField(
+              label: l.dueDateLabel,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Pressable(
+                      onPressed: _pickDue,
+                      semanticLabel: '${l.dueDateLabel}: ${_due == null ? l.dueDateNone : DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(_due!)}',
+                      child: ExcludeSemantics(
+                        child: Container(
+                          height: 52,
+                          padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                          decoration: BoxDecoration(
+                            color: p.surface,
+                            borderRadius: BorderRadius.circular(Radii.field),
+                            border: Border.all(color: p.divider),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(CupertinoIcons.calendar_badge_plus, size: 18, color: p.muted),
+                              const SizedBox(width: Space.m),
+                              Text(
+                                _due == null ? l.dueDateNone : DateFormat.yMMMEd(Localizations.localeOf(context).toLanguageTag()).format(_due!),
+                                style: TextStyles.body(p).copyWith(color: _due == null ? p.muted : p.text),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_due != null) ...[
+                    const SizedBox(width: Space.s),
+                    Pressable(
+                      onPressed: () => setState(() => _due = null),
+                      semanticLabel: l.clearDueDate,
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: ShapeDecoration(color: p.fill, shape: squircle(Radii.field)),
+                        child: Icon(CupertinoIcons.xmark, size: 18, color: p.text),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: Space.xl),
             PillButton(label: l.save, onPressed: _saving ? null : _save),

@@ -8,6 +8,8 @@ import 'data/backend.dart';
 import 'data/database.dart';
 import 'data/drift_backend.dart';
 import 'data/memory_backend.dart';
+import 'platform/app_lock.dart';
+import 'platform/notifications.dart';
 import 'demo/demo_seed.dart';
 import 'state/ledger_controller.dart';
 
@@ -29,6 +31,13 @@ void main() {
       : kIsWeb
           ? MemoryBackend()
           : DriftBackend(AppDatabase(driftDatabase(name: 'borrow')));
-  final controller = LedgerController(backend)..load();
-  runApp(BorrowApp(controller: controller, initialLocation: demoMode ? demoRoute : '/'));
+  final controller = LedgerController(
+    backend,
+    notifications: kIsWeb ? const NoopNotifications() : LocalNotifications(),
+  )..load();
+  runApp(BorrowApp(
+    controller: controller,
+    initialLocation: demoMode ? demoRoute : '/',
+    authenticator: kIsWeb ? const NoAuthenticator() : DeviceAuthenticator(),
+  ));
 }

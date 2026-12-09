@@ -43,6 +43,7 @@ class Palette {
     required this.hero,
     required this.heroTop,
     required this.highlight,
+    required this.highlightInk,
     required this.owes,
     required this.settled,
     required this.owesTint,
@@ -57,6 +58,9 @@ class Palette {
 
   /// Summary card gradient + its accent.
   final Color hero, heroTop, highlight;
+
+  /// Readable 'scheduled' accent on normal surfaces (amber).
+  final Color highlightInk;
   final Color owes, settled, owesTint, settledTint;
 
   static const light = Palette._(
@@ -72,6 +76,7 @@ class Palette {
     hero: Color(0xFF0B0C0E),
     heroTop: Color(0xFF262A33),
     highlight: Color(0xFFD4F75A),
+    highlightInk: Color(0xFFB54708),
     owes: Color(0xFFD92D20),
     settled: Color(0xFF067647),
     owesTint: Color(0xFFFEEEEC),
@@ -91,6 +96,7 @@ class Palette {
     hero: Color(0xFF16171B),
     heroTop: Color(0xFF2A2D36),
     highlight: Color(0xFFD4F75A),
+    highlightInk: Color(0xFFFDB022),
     owes: Color(0xFFFF7B6E),
     settled: Color(0xFF43D98E),
     owesTint: Color(0xFF3A1A17),

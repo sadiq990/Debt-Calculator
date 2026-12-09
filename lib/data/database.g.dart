@@ -49,6 +49,17 @@ class $CustomersTable extends Customers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -61,7 +72,14 @@ class $CustomersTable extends Customers
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, phone, note, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    phone,
+    note,
+    dueDate,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -97,6 +115,12 @@ class $CustomersTable extends Customers
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -130,6 +154,10 @@ class $CustomersTable extends Customers
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -148,12 +176,14 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   final String name;
   final String? phone;
   final String? note;
+  final DateTime? dueDate;
   final DateTime createdAt;
   const CustomerRow({
     required this.id,
     required this.name,
     this.phone,
     this.note,
+    this.dueDate,
     required this.createdAt,
   });
   @override
@@ -167,6 +197,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -179,6 +212,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ? const Value.absent()
           : Value(phone),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
       createdAt: Value(createdAt),
     );
   }
@@ -193,6 +229,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       name: serializer.fromJson<String>(json['name']),
       phone: serializer.fromJson<String?>(json['phone']),
       note: serializer.fromJson<String?>(json['note']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -204,6 +241,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       'name': serializer.toJson<String>(name),
       'phone': serializer.toJson<String?>(phone),
       'note': serializer.toJson<String?>(note),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -213,12 +251,14 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     String? name,
     Value<String?> phone = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<DateTime?> dueDate = const Value.absent(),
     DateTime? createdAt,
   }) => CustomerRow(
     id: id ?? this.id,
     name: name ?? this.name,
     phone: phone.present ? phone.value : this.phone,
     note: note.present ? note.value : this.note,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
     createdAt: createdAt ?? this.createdAt,
   );
   CustomerRow copyWithCompanion(CustomersCompanion data) {
@@ -227,6 +267,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       name: data.name.present ? data.name.value : this.name,
       phone: data.phone.present ? data.phone.value : this.phone,
       note: data.note.present ? data.note.value : this.note,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -238,13 +279,14 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ..write('name: $name, ')
           ..write('phone: $phone, ')
           ..write('note: $note, ')
+          ..write('dueDate: $dueDate, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, phone, note, createdAt);
+  int get hashCode => Object.hash(id, name, phone, note, dueDate, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -253,6 +295,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           other.name == this.name &&
           other.phone == this.phone &&
           other.note == this.note &&
+          other.dueDate == this.dueDate &&
           other.createdAt == this.createdAt);
 }
 
@@ -261,12 +304,14 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
   final Value<String> name;
   final Value<String?> phone;
   final Value<String?> note;
+  final Value<DateTime?> dueDate;
   final Value<DateTime> createdAt;
   const CustomersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.phone = const Value.absent(),
     this.note = const Value.absent(),
+    this.dueDate = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   CustomersCompanion.insert({
@@ -274,6 +319,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     required String name,
     this.phone = const Value.absent(),
     this.note = const Value.absent(),
+    this.dueDate = const Value.absent(),
     required DateTime createdAt,
   }) : name = Value(name),
        createdAt = Value(createdAt);
@@ -282,6 +328,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Expression<String>? name,
     Expression<String>? phone,
     Expression<String>? note,
+    Expression<DateTime>? dueDate,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -289,6 +336,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       if (name != null) 'name': name,
       if (phone != null) 'phone': phone,
       if (note != null) 'note': note,
+      if (dueDate != null) 'due_date': dueDate,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -298,6 +346,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Value<String>? name,
     Value<String?>? phone,
     Value<String?>? note,
+    Value<DateTime?>? dueDate,
     Value<DateTime>? createdAt,
   }) {
     return CustomersCompanion(
@@ -305,6 +354,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       name: name ?? this.name,
       phone: phone ?? this.phone,
       note: note ?? this.note,
+      dueDate: dueDate ?? this.dueDate,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -324,6 +374,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -337,6 +390,7 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
           ..write('name: $name, ')
           ..write('phone: $phone, ')
           ..write('note: $note, ')
+          ..write('dueDate: $dueDate, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1032,6 +1086,7 @@ typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   required String name,
   Value<String?> phone,
   Value<String?> note,
+  Value<DateTime?> dueDate,
   required DateTime createdAt,
 });
 typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
@@ -1039,6 +1094,7 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<String> name,
   Value<String?> phone,
   Value<String?> note,
+  Value<DateTime?> dueDate,
   Value<DateTime> createdAt,
 });
 
@@ -1092,6 +1148,11 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1155,6 +1216,11 @@ class $$CustomersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1181,6 +1247,9 @@ class $$CustomersTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1243,12 +1312,14 @@ class $$CustomersTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => CustomersCompanion(
                 id: id,
                 name: name,
                 phone: phone,
                 note: note,
+                dueDate: dueDate,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -1257,12 +1328,14 @@ class $$CustomersTableTableManager
                 required String name,
                 Value<String?> phone = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
                 required DateTime createdAt,
               }) => CustomersCompanion.insert(
                 id: id,
                 name: name,
                 phone: phone,
                 note: note,
+                dueDate: dueDate,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

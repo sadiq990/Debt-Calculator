@@ -284,4 +284,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get back => 'Back';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterOverdue => 'Overdue';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String dueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String quietDays(int days) {
+    return 'No payment for $days days';
+  }
+
+  @override
+  String get noOverdueTitle => 'Nobody is overdue';
+
+  @override
+  String get noOverdueBody =>
+      'Customers show up here when a promised date has passed or they have not paid for 30 days.';
+
+  @override
+  String get dueDateLabel => 'Promised to pay on (optional)';
+
+  @override
+  String get dueDateNone => 'Not set';
+
+  @override
+  String get clearDueDate => 'Clear date';
+
+  @override
+  String get statement => 'Statement';
+
+  @override
+  String statementTitle(String shop, String name) {
+    return '$shop · Statement for $name';
+  }
+
+  @override
+  String statementBalance(String amount) {
+    return 'Balance owed: $amount';
+  }
+
+  @override
+  String statementSettled(String amount) {
+    return 'Balance: $amount — all settled. Thank you!';
+  }
+
+  @override
+  String statementDue(String date) {
+    return 'Promised to pay on $date.';
+  }
+
+  @override
+  String notifTitle(String name) {
+    return '$name promised to pay today';
+  }
+
+  @override
+  String notifBody(String amount) {
+    return 'Balance: $amount. Tap to open Borrow and send a reminder.';
+  }
+
+  @override
+  String get notifDenied =>
+      'Notifications are off for Borrow. Turn them on in Settings to get a reminder on the promised day.';
+
+  @override
+  String get securitySection => 'Security';
+
+  @override
+  String get faceIdLock => 'Lock with Face ID';
+
+  @override
+  String get faceIdLockHint => 'Ask for Face ID or passcode when Borrow opens';
+
+  @override
+  String get unlockReason => 'Unlock your credit book';
+
+  @override
+  String get lockedTitle => 'Borrow is locked';
+
+  @override
+  String get lockedBody => 'Your customers\' balances are protected.';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get authUnavailable =>
+      'Face ID or a passcode is not set up on this iPhone.';
 }

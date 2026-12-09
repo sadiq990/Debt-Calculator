@@ -10,7 +10,7 @@ class DriftBackend implements LedgerBackend {
   final AppDatabase db;
 
   static Customer _customer(CustomerRow r) => Customer(
-      id: r.id, name: r.name, phone: r.phone, note: r.note, createdAt: r.createdAt);
+      id: r.id, name: r.name, phone: r.phone, note: r.note, dueDate: r.dueDate, createdAt: r.createdAt);
 
   static Entry _entry(EntryRow r) => Entry(
         id: r.id,
@@ -28,6 +28,7 @@ class DriftBackend implements LedgerBackend {
         name: Value(c.name),
         phone: Value(c.phone),
         note: Value(c.note),
+        dueDate: Value(c.dueDate),
         createdAt: Value(c.createdAt),
       );
 

@@ -8,8 +8,10 @@ import 'features/customer_detail_screen.dart';
 import 'features/customer_form_screen.dart';
 import 'features/entry_form_screen.dart';
 import 'features/home_screen.dart';
+import 'features/lock_gate.dart';
 import 'features/settings_screen.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'platform/app_lock.dart';
 import 'state/ledger_controller.dart';
 
 GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
@@ -55,9 +57,15 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
     );
 
 class BorrowApp extends StatefulWidget {
-  const BorrowApp({super.key, required this.controller, this.initialLocation = '/'});
+  const BorrowApp({
+    super.key,
+    required this.controller,
+    this.initialLocation = '/',
+    this.authenticator = const NoAuthenticator(),
+  });
 
   final LedgerController controller;
+  final Authenticator authenticator;
   final String initialLocation;
 
   @override
@@ -74,6 +82,10 @@ class _BorrowAppState extends State<BorrowApp> {
       controller: widget.controller,
       child: CupertinoApp.router(
         routerConfig: _router,
+        builder: (context, child) => AuthScope(
+          authenticator: widget.authenticator,
+          child: LockGate(child: child!),
+        ),
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         theme: buildTheme(brightness),
         debugShowCheckedModeBanner: false,

@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Borrow uses Face ID to keep your customers' balances private when you turn on the app lock.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Borrow</string>
 	<key>CFBundleExecutable</key>

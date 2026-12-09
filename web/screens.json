@@ -1,0 +1,19 @@
+{
+  "app": "Borrow",
+  "urlMode": "hash",
+  "note": "Written by Claude from SCREEN_MAP.md + DEMO_MODE captures. store = App Store order (false = not in the listing).",
+  "screens": [
+    { "route": "/", "name": "home", "title": "Customers", "store": 1,
+      "why": "Core value in one glance: total owed, today's credit/payments, who owes what." },
+    { "route": "/customer/1", "name": "customer", "title": "Customer detail", "store": 2,
+      "why": "The ledger itself: one customer's balance, history, Remind button." },
+    { "route": "/customer/1/entry/new?type=credit", "name": "add-credit", "title": "Add credit", "store": 3,
+      "why": "Shows how fast logging is: big keypad, one tap Save." },
+    { "route": "/settings", "name": "settings", "title": "Settings", "store": 4,
+      "why": "Trust: CSV export, backup, and 'everything stays on this device'." },
+    { "route": "/", "name": "home", "title": "Customers (dark)", "store": 5, "dark": true,
+      "why": "Dark mode: same hero screen, shows polish." },
+    { "route": "/customer/new", "name": "new-customer", "title": "Add customer", "store": false,
+      "why": "Empty form; adds nothing the other screens don't show." }
+  ]
+}

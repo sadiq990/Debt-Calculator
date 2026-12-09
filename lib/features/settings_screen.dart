@@ -10,6 +10,7 @@ import '../core/money.dart';
 import '../data/backup_codec.dart';
 import '../design_system/tokens.dart';
 import '../design_system/widgets.dart';
+import 'lock_gate.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/ledger_controller.dart';
 
@@ -23,11 +24,24 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _shop;
   bool _busy = false;
+  bool _authAvailable = false;
 
   @override
   void initState() {
     super.initState();
     _shop = TextEditingController(text: LedgerScope.read(context).shopName);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ok = await AuthScope.of(context).isAvailable();
+      if (mounted) setState(() => _authAvailable = ok);
+    });
+  }
+
+  /// Turning the lock on or off always needs Face ID / passcode first.
+  Future<void> _toggleLock(bool on) async {
+    final l = AppLocalizations.of(context);
+    final ledger = LedgerScope.read(context);
+    final ok = await AuthScope.of(context).authenticate(l.unlockReason);
+    if (ok) await ledger.setAppLock(on);
   }
 
   @override
@@ -218,6 +232,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+              if (_authAvailable) ...[
+                SectionHeader(l.securitySection),
+                GroupedList(
+                  children: [
+                    row(l.faceIdLock, l.faceIdLockHint, CupertinoIcons.lock_shield_fill, const Color(0xFF0B0C0E), (_) => _toggleLock(!ledger.appLock),
+                        trailing: CupertinoSwitch(value: ledger.appLock, onChanged: _busy ? null : _toggleLock)),
+                  ],
+                ),
+              ],
               SectionHeader(l.dataSection),
               GroupedList(
                 inset: 62,

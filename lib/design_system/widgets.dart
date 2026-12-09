@@ -167,9 +167,12 @@ class GlassBar extends StatelessWidget {
 
 /// Status word with a dot: colour is never the only signal.
 class StatusLabel extends StatelessWidget {
-  const StatusLabel({super.key, required this.label, required this.color});
+  const StatusLabel({super.key, required this.label, required this.color, this.strong = false});
   final String label;
   final Color color;
+
+  /// Overdue: the word itself turns the status colour.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +182,9 @@ class StatusLabel extends StatelessWidget {
       children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
-        Text(label, style: TextStyles.caption(p).copyWith(fontSize: 12, fontWeight: FontWeight.w500)),
+        Text(label,
+            style: TextStyles.caption(p).copyWith(
+                fontSize: 12, fontWeight: strong ? FontWeight.w700 : FontWeight.w500, color: strong ? color : null)),
       ],
     );
   }

@@ -137,5 +137,90 @@
   "csvCredit": "Credit",
   "csvPayment": "Payment",
   "ok": "OK",
-  "back": "Back"
+  "back": "Back",
+  "filterAll": "All",
+  "filterOverdue": "Overdue",
+  "overdue": "Overdue",
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quietDays": "No payment for {days} days",
+  "@quietDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "noOverdueTitle": "Nobody is overdue",
+  "noOverdueBody": "Customers show up here when a promised date has passed or they have not paid for 30 days.",
+  "dueDateLabel": "Promised to pay on (optional)",
+  "dueDateNone": "Not set",
+  "clearDueDate": "Clear date",
+  "statement": "Statement",
+  "statementTitle": "{shop} · Statement for {name}",
+  "@statementTitle": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementBalance": "Balance owed: {amount}",
+  "@statementBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementSettled": "Balance: {amount} — all settled. Thank you!",
+  "@statementSettled": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementDue": "Promised to pay on {date}.",
+  "@statementDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTitle": "{name} promised to pay today",
+  "@notifTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBody": "Balance: {amount}. Tap to open Borrow and send a reminder.",
+  "@notifBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDenied": "Notifications are off for Borrow. Turn them on in Settings to get a reminder on the promised day.",
+  "securitySection": "Security",
+  "faceIdLock": "Lock with Face ID",
+  "faceIdLockHint": "Ask for Face ID or passcode when Borrow opens",
+  "unlockReason": "Unlock your credit book",
+  "lockedTitle": "Borrow is locked",
+  "lockedBody": "Your customers' balances are protected.",
+  "unlock": "Unlock",
+  "authUnavailable": "Face ID or a passcode is not set up on this iPhone."
 }

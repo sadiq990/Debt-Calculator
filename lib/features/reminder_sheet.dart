@@ -2,9 +2,12 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:intl/intl.dart';
+
 import '../design_system/widgets.dart';
 import '../domain/models.dart';
 import '../domain/reminder.dart';
+import '../domain/statement.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/ledger_controller.dart';
 
@@ -62,4 +65,25 @@ Future<void> showReminder(BuildContext context, Customer c) async {
       cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
     ),
   );
+}
+
+/// Shares a plain-text statement (all entries + balance) via the share sheet.
+Future<void> shareStatement(BuildContext context, Customer c) async {
+  final l = AppLocalizations.of(context);
+  final ledger = LedgerScope.read(context);
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final balance = ledger.balanceFor(c.id);
+  final shop = ledger.shopName.isEmpty ? l.defaultShopName : ledger.shopName;
+  final dateFmt = DateFormat.yMMMd(locale);
+  final text = buildStatement(
+    title: l.statementTitle(shop, c.name),
+    entries: ledger.entriesFor(c.id),
+    money: ledger.money,
+    date: dateFmt.format,
+    footer: balance > 0 ? l.statementBalance(ledger.money(balance)) : l.statementSettled(ledger.money(balance.abs())),
+    dueLine: balance > 0 && c.dueDate != null ? l.statementDue(dateFmt.format(c.dueDate!)) : null,
+  );
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  await SharePlus.instance.share(ShareParams(text: text, subject: l.statementTitle(shop, c.name), sharePositionOrigin: origin));
 }

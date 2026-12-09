@@ -34,7 +34,9 @@ class CustomerDetailScreen extends StatelessWidget {
 
     final balance = ledger.balanceFor(c.id);
     final owes = balance > 0;
-    final status = owes ? l.owes : (balance == 0 ? l.settled : l.inCredit);
+    final debt = ledger.statusFor(c);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final status = !owes ? (balance == 0 ? l.settled : l.inCredit) : (debt.overdue ? l.overdue : l.owes);
     final entries = ledger.entriesFor(c.id);
 
     const white = Color(0xFFFFFFFF);
@@ -94,12 +96,12 @@ class CustomerDetailScreen extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: ShapeDecoration(
-                                  color: owes ? p.highlight : white.withValues(alpha: 0.12),
+                                  color: debt.overdue ? p.owes : (owes ? p.highlight : white.withValues(alpha: 0.12)),
                                   shape: const StadiumBorder(),
                                 ),
                                 child: Text(status,
                                     style: TextStyles.caption(p).copyWith(
-                                        fontSize: 12, fontWeight: FontWeight.w600, color: owes ? const Color(0xFF0B0C0E) : white)),
+                                        fontSize: 12, fontWeight: FontWeight.w600, color: owes && !debt.overdue ? const Color(0xFF0B0C0E) : white)),
                               ),
                             ],
                           ),
@@ -109,6 +111,24 @@ class CustomerDetailScreen extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(ledger.money(balance.abs()), style: TextStyles.hero(balanceColor)),
                           ),
+                          if (owes && (c.dueDate != null || (debt.quietDays ?? 0) > 0)) ...[
+                            const SizedBox(height: Space.s),
+                            Row(
+                              children: [
+                                Icon(c.dueDate != null ? CupertinoIcons.calendar : CupertinoIcons.clock,
+                                    size: 14, color: white.withValues(alpha: 0.7)),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    c.dueDate != null
+                                        ? l.dueOn(DateFormat.yMMMd(locale).format(c.dueDate!))
+                                        : l.quietDays(debt.quietDays!),
+                                    style: TextStyles.caption(p).copyWith(color: white.withValues(alpha: 0.75)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -121,6 +141,16 @@ class CustomerDetailScreen extends StatelessWidget {
                               icon: CupertinoIcons.paperplane_fill,
                               label: l.remind,
                               onPressed: owes ? () => showReminder(btnCtx, c) : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Builder(
+                            builder: (btnCtx) => _HeroAction(
+                              icon: CupertinoIcons.doc_text,
+                              label: l.statement,
+                              onPressed: entries.isEmpty ? null : () => shareStatement(btnCtx, c),
                             ),
                           ),
                         ),
@@ -196,14 +226,15 @@ class _HeroAction extends StatelessWidget {
       semanticLabel: label,
       child: ExcludeSemantics(
         child: Container(
-          height: 48,
-          decoration: ShapeDecoration(color: white.withValues(alpha: 0.1), shape: const StadiumBorder()),
-          child: Row(
+          height: 64,
+          decoration: ShapeDecoration(color: white.withValues(alpha: 0.1), shape: squircle(Radii.tile)),
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: white),
-              const SizedBox(width: Space.s),
-              Text(label, style: TextStyles.headline(p).copyWith(color: white, fontSize: 15)),
+              Icon(icon, size: 18, color: white),
+              const SizedBox(height: 4),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyles.headline(p).copyWith(color: white, fontSize: 13)),
             ],
           ),
         ),

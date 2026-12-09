@@ -6,6 +6,7 @@ class Customer {
     required this.name,
     this.phone,
     this.note,
+    this.dueDate,
     required this.createdAt,
   });
 
@@ -13,6 +14,9 @@ class Customer {
   final String name;
   final String? phone;
   final String? note;
+
+  /// Date the customer promised to pay (date only), or null.
+  final DateTime? dueDate;
   final DateTime createdAt;
 
   Customer copyWith({int? id, String? name, String? phone, String? note}) =>
@@ -21,12 +25,13 @@ class Customer {
         name: name ?? this.name,
         phone: phone ?? this.phone,
         note: note ?? this.note,
+        dueDate: dueDate,
         createdAt: createdAt,
       );
 
   /// Sets optional fields, including back to null.
-  Customer withOptional({required String? phone, required String? note}) =>
-      Customer(id: id, name: name, phone: phone, note: note, createdAt: createdAt);
+  Customer withOptional({required String? phone, required String? note, required DateTime? dueDate}) =>
+      Customer(id: id, name: name, phone: phone, note: note, dueDate: dueDate, createdAt: createdAt);
 }
 
 class Entry {
@@ -80,4 +85,5 @@ class Snapshot {
 abstract final class SettingKeys {
   static const shopName = 'shopName';
   static const currencyCode = 'currencyCode';
+  static const appLock = 'appLock';
 }
