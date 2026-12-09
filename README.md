@@ -14,6 +14,10 @@ Everything stays on the device. Borrow has no server, no accounts, no analytics 
 | **Transactions** | "Gave credit" (+) or "Got payment" (−) with amount, date and note. Full history per customer. Edit or delete an entry (asks to confirm). A credit takes 2 taps from the customer screen. |
 | **Balance** | Credit minus payments. Always calculated, never stored. Money is kept as integer minor units (cents). |
 | **Reminder** | Sends a ready-made message by WhatsApp (`wa.me`), Messages (`sms:…&body=`) or the share sheet if the customer has no phone number. |
+| **Overdue** | A customer is overdue when the promised date has passed, or when there is no promised date and no payment for 30 days. The home screen has All / Overdue filters, and the customer screen shows how many days they have gone without paying. |
+| **Promised date + notification** | Record the day a customer promises to pay. Borrow sends a local notification at 09:00 that day while money is still owed. Permission is asked only when the first date is set. |
+| **Statement** | Share a plain-text statement with every entry, the balance and the promised date. It ends a "how much do I owe?" argument in one message. |
+| **Face ID lock** | An optional lock using Face ID or the device passcode. It locks again when the app goes to the background. |
 | **Summary** | Total owed to you, number of customers who owe, today's credit and payments. |
 | **Settings** | Shop name (used in reminders), currency (defaults to the device locale). |
 | **Export / backup** | Export as CSV for Excel or Numbers (UTF-8 BOM, formula-injection safe). Back up and restore all data as JSON through the share sheet and file picker. |
@@ -28,7 +32,7 @@ A modern iOS look: monochrome ink with one lime highlight, borderless surfaces w
 - `cupertino_ui` widgets, `go_router`, `ChangeNotifier` + `InheritedNotifier` (no large state framework)
 - `drift` + `drift_flutter` (SQLite) on iOS; an in-memory backend for the web preview and tests
 - `intl` + ARB localization (`lib/l10n/app_en.arb`). English ships first, and adding a language only needs a new `app_xx.arb` file.
-- `url_launcher`, `share_plus`, `file_picker`
+- `url_launcher`, `share_plus`, `file_picker`, `flutter_local_notifications` + `timezone`, `local_auth`
 
 ```
 lib/
@@ -47,7 +51,7 @@ lib/
 ```bash
 flutter pub get
 dart run build_runner build     # generates drift code (lib/data/database.g.dart is committed)
-flutter test                    # 19 tests: balance, summary, money, CSV, JSON backup, drift, UI flows
+flutter test                    # 31 tests: balance, summary, money, CSV, JSON backup, drift, UI flows
 flutter analyze
 ```
 
@@ -58,7 +62,7 @@ flutter build web --dart-define=DEMO_MODE=true
 # serve build/web, then open e.g. /#/customer/1 or /#/settings
 ```
 
-`DEMO_MODE=true` seeds 12 customers and 29 entries in memory (nothing is written to disk). `--dart-define=DEMO_ROUTE=/customer/1` opens a screen directly, which is used for store screenshots. Run without `DEMO_MODE` to see the empty first-launch state.
+`DEMO_MODE=true` seeds 12 customers (2 overdue, 1 with a promised date coming up) and 29 entries in memory (nothing is written to disk). `--dart-define=DEMO_ROUTE=/customer/1` opens a screen directly, which is used for store screenshots. Run without `DEMO_MODE` to see the empty first-launch state.
 
 ## Privacy
 

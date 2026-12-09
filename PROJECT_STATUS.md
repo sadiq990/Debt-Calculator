@@ -1,5 +1,5 @@
 - **Phase/Gate:** G2 (awaiting owner)
-- **Done:** all 5 MVP features, 5 screens, design system, l10n (EN), DEMO_MODE; 18 tests pass; analyze clean; Chrome preview checked at 440x956.
+- **Done:** MVP + v1 extras (overdue filter, statement, due dates + notifications, Face ID lock); "Ink" redesign; 31 tests pass; analyze clean; Chrome preview checked.
 - **In progress:** —
 - **Blockers:** real bundle ID; name check.
 - **Exact next action:** owner runs /design in Design Studio (G3).

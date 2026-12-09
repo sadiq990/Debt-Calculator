@@ -9,3 +9,8 @@
 | JSON backup/restore | yes | yes | unit (round trip, invalid files) |
 | SQLite storage (drift) | yes | yes | unit (DriftBackend in-memory) |
 | DEMO_MODE seed + routes | yes | yes | Chrome (DEMO_ROUTE / URL hash) |
+| Overdue aging (promised date passed / 30 quiet days) + filter | yes | yes | unit (aging rules), widget (filter), Chrome |
+| Customer statement (share text) | yes | yes | unit (format); share sheet needs iPhone |
+| Promised due date (DB v2 migration, backup) | yes | yes | unit (v1→v2 migration, backends, backup), Chrome |
+| Due-date notifications 09:00 | yes | yes | unit (planner); delivery needs iPhone |
+| Face ID / passcode app lock | yes | yes | widget (lock gate with fake auth); Face ID needs iPhone |
